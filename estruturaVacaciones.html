@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Corporativo de Vacaciones y Feriados</title>
+    <link rel="stylesheet" href="estilos.css">
+
+    <style>
+    /* COMPACTAR TABLA DE HISTORIAL DE AUSENCIAS */
+    table:has(#cuerpoTabla) {
+        table-layout: auto !important;
+        width: 100% !important;
+        border-collapse: collapse !important;
+    }
+
+    table:has(#cuerpoTabla) th {
+        padding: 5px 6px !important;
+        font-size: 10.5px !important;
+        white-space: nowrap !important;
+    }
+
+    #cuerpoTabla td {
+        padding: 4px 6px !important;
+        font-size: 10.5px !important;
+        line-height: 1.2 !important;
+        vertical-align: middle !important;
+    }
+
+    /* Item (1) y Dias (7) centrados y compactos */
+    #cuerpoTabla td:nth-child(1),
+    #cuerpoTabla td:nth-child(7) {
+        text-align: center !important;
+        white-space: nowrap !important;
+        width: 1% !important;
+    }
+
+    /* Empleado (2) y Cargo/Area (3) */
+    #cuerpoTabla td:nth-child(2) {
+        font-size: 10.5px !important;
+        min-width: 120px !important;
+    }
+
+    #cuerpoTabla td:nth-child(3) small {
+        font-size: 9px !important;
+        color: #64748b !important;
+        display: block !important;
+    }
+
+    /* Motivo (4): Etiqueta mas pequeña en una linea */
+    #cuerpoTabla td:nth-child(4) {
+        white-space: nowrap !important;
+        text-align: center !important;
+        width: 1% !important;
+    }
+
+    #cuerpoTabla .badge-motivo {
+        padding: 2px 6px !important;
+        font-size: 9.5px !important;
+        white-space: nowrap !important;
+    }
+
+    /* Inicio (5) y Fin (6): Fechas en una sola fila sin partirse */
+    #cuerpoTabla td:nth-child(5),
+    #cuerpoTabla td:nth-child(6) {
+        white-space: nowrap !important;
+        font-family: Consolas, monospace !important;
+        font-size: 10.5px !important;
+        text-align: center !important;
+        width: 1% !important;
+    }
+
+    /* Acciones (8): Botones Editar y Eliminar lado a lado */
+    #cuerpoTabla td:nth-child(8) {
+        white-space: nowrap !important;
+        text-align: center !important;
+        width: 1% !important;
+    }
+
+    #cuerpoTabla .btn-edit-reg,
+    #cuerpoTabla .btn-del-reg {
+        padding: 3px 6px !important;
+        font-size: 10px !important;
+        display: inline-block !important;
+        width: auto !important;
+        margin: 0 2px !important;
+    }
+     /* =========================================================
+       COMPACTAR TABLAS DE FERIADOS Y OPERADORES (IGUAL QUE AUSENCIAS)
+       ========================================================= */
+    table:has(#tablaFeriados),
+    table:has(#tablaOperadores) {
+        table-layout: auto !important;
+        width: 100% !important;
+        border-collapse: collapse !important;
+    }
+
+    table:has(#tablaFeriados) th,
+    table:has(#tablaOperadores) th {
+        padding: 5px 6px !important;
+        font-size: 10.5px !important;
+        white-space: nowrap !important;
+    }
+
+    #tablaFeriados td,
+    #tablaOperadores td {
+        padding: 4px 6px !important;
+        font-size: 10.5px !important;
+        line-height: 1.2 !important;
+        vertical-align: middle !important;
+    }
+
+    /* Fecha en tabla de Feriados (1) en fuente limpia y sin saltos */
+    #tablaFeriados td:nth-child(1) {
+        white-space: nowrap !important;
+        font-family: Consolas, monospace !important;
+        font-size: 10.5px !important;
+        width: 1% !important;
+    }
+
+    /* Etiquetas (Clasificacion y Rol) mas compactas */
+    #tablaFeriados .badge-feriado,
+    #tablaOperadores .badge-feriado {
+        padding: 2px 6px !important;
+        font-size: 9.5px !important;
+        white-space: nowrap !important;
+    }
+
+    /* Columnas de Clasificacion, Rol y Acciones ajustadas al contenido */
+    #tablaFeriados td:nth-child(3),
+    #tablaFeriados td:last-child,
+    #tablaOperadores td:nth-child(4),
+    #tablaOperadores td:last-child {
+        white-space: nowrap !important;
+        width: 1% !important;
+    }
+
+    /* Botones Editar y Eliminar compactos */
+    #tablaFeriados .btn-del-fer,
+    #tablaOperadores .btn-edit-op,
+    #tablaOperadores .btn-del-op {
+        padding: 3px 6px !important;
+        font-size: 10px !important;
+        display: inline-block !important;
+        width: auto !important;
+        margin: 0 2px !important;
+    }
+</style>
+
+</head>
+
+<body>
+
+<!-- PANTALLA DE INICIO DE SESION -->
+<div id="pantallaLogin" class="login-fondo">
+    <div class="login-caja">
+        <img id="logoLogin" src="" alt="Logo Corporativo" class="logo-login">
+        <h2>Acceso al Sistema</h2>
+        <p class="login-subtitulo">Control de Vacaciones, Permisos y Ausencias</p>
+
+        <div class="login-form">
+            <label>Usuario:
+                <input type="text" id="loginUsuario" placeholder="Ej. admin o op_finanzas" autocomplete="off">
+            </label>
+            <label>Contraseña:
+                <input type="password" id="loginClave" placeholder="Ingresa tu clave">
+            </label>
+            <button type="button" id="btnIngresar" class="btn btn-azul-corp btn-bloque">Ingresar al Sistema</button>
+            <p id="estadoLogin" class="login-estado">Conectando con la base de datos...</p>
+        </div>
+    </div>
+</div>
+
+<!-- APLICACION PRINCIPAL -->
+<div id="appPrincipal" class="contenedor" style="display: none;">
+    <!-- Encabezado Corporativo -->
+    <header class="encabezado-corporativo">
+        <div class="marca-empresa">
+            <img id="logoCorporativo" src="" alt="Logo Empresa" class="logo-img">
+            <div>
+                <h1>Control de Vacaciones y Ausencias</h1>
+                <span class="subtitulo-corp" id="infoSesionUsuario">Usuario activo</span>
+            </div>
+        </div>
+        <div class="acciones-top">
+            <button type="button" id="btnSincronizar" class="btn btn-azul-corp" title="Actualizar datos desde Google Sheets">&#128260; Sincronizar</button>
+
+            <label for="inputEmpleados" id="lblCargarEmpleados" class="btn btn-gris-claro solo-admin" title="Sube archivo CSV o TXT con: ITEM;NOMBRE;CARGO;AREA">&#128101; Cargar Nomina</label>
+            <input type="file" id="inputEmpleados" accept=".csv,.txt" style="display: none;">
+
+            <button type="button" id="btnGuardarRespaldo" class="btn btn-gris-claro solo-admin" title="Descarga copia completa de datos">&#128190; Respaldo</button>
+
+            <label for="inputLogo" id="lblCambiarLogo" class="btn btn-gris-claro solo-admin" title="Sube el logo de tu empresa">&#128247; Logo</label>
+            <input type="file" id="inputLogo" accept="image/*" style="display: none;">
+
+            <button type="button" id="btnCerrarSesion" class="btn btn-rojo" title="Cerrar sesion">Salir</button>
+        </div>
+    </header>
+
+    <!-- Formulario Principal de Registro por Item -->
+    <div class="panel-form">
+        <div class="fila-form">
+            <label>Codigo (Item):
+                <input type="text" id="itemEmpleado" class="input-corto" list="listaItemsData" placeholder="Ej. 370" autocomplete="off">
+                <datalist id="listaItemsData"></datalist>
+            </label>
+
+            <label>Empleado:
+                <input type="text" id="nombreEmpleado" class="input-grande input-readonly" placeholder="Se completa con el Item" readonly>
+            </label>
+
+            <label>Cargo:
+                <input type="text" id="cargoEmpleado" class="input-grande input-readonly" placeholder="Cargo del empleado" readonly>
+            </label>
+
+            <label>Area:
+                <input type="text" id="areaEmpleado" class="input-medio input-readonly" placeholder="Area" readonly>
+            </label>
+        </div>
+
+        <div class="fila-form">
+            <label>Motivo:
+                <select id="tipoAusencia">
+                    <option value="Vacacion">&#127958; Vacacion</option>
+                    <option value="Permiso">&#128203; Permiso</option>
+                    <option value="Baja Medica">&#127973; Baja Medica</option>
+                </select>
+            </label>
+
+            <label>Fecha Inicio:
+                <input type="date" id="fechaInicio">
+            </label>
+
+            <label>Dias Habiles:
+                <input type="number" id="diasSolicitados" class="input-corto" value="1" min="1" max="90">
+            </label>
+
+            <label>Fecha Fin (Calculada):
+                <input type="date" id="fechaFin" class="input-readonly" readonly>
+            </label>
+
+            <label>Color:
+                <input type="color" id="colorEmpleado" value="#2563eb">
+            </label>
+
+            <div class="grupo-botones">
+                <button type="button" id="btnPrincipal" class="btn btn-verde">Registrar Ausencia</button>
+                <button type="button" id="btnCancelar" class="btn btn-gris" style="display:none;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barra de Referencias Visuales -->
+    <div class="leyenda">
+        <strong>Referencias:</strong>
+        <span class="ref-pill pill-vacacion"><i class="punto-ref bg-verde"></i> &#127958; Vacacion</span>
+        <span class="ref-pill pill-permiso"><i class="punto-ref bg-amarillo"></i> &#128203; Permiso</span>
+        <span class="ref-pill pill-baja"><i class="punto-ref bg-rojo"></i> &#127973; Baja Medica</span>
+        <span class="ref-pill pill-feriado">&#128681; Feriado</span>
+        <span class="nota-leyenda" id="contadorNomina">| Sincronizado con Google Sheets</span>
+    </div>
+
+    <!-- Layout Principal: Tablas a la Izquierda | Calendario a la Derecha -->
+    <div class="layout-principal">
+        
+        <!-- COLUMNA IZQUIERDA -->
+        <div class="columna-izquierda">
+            
+            <!-- 1. Configuracion de Dias Feriados -->
+            <div class="tarjeta-seccion">
+                <h2>1. Dias Feriados Oficiales</h2>
+                <div class="panel-form-mini solo-admin" id="formFeriadosAdmin">
+                    <label>Fecha:
+                        <input type="date" id="fechaFeriado">
+                    </label>
+                    <label>Descripcion:
+                        <input type="text" id="descFeriado" placeholder="Ej. Navidad">
+                    </label>
+                    <label>Clasificacion:
+                        <select id="catFeriado">
+                            <option value="Nacional">Nacional</option>
+                            <option value="Departamental">Departamental</option>
+                            <option value="Institucional">Institucional</option>
+                        </select>
+                    </label>
+                    <button type="button" id="btnAgregarFeriado" class="btn btn-verde">+ Agregar</button>
+                </div>
+                <div class="tabla-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Descripcion</th>
+                                <th>Clasificacion</th>
+                                <th class="solo-admin">Accion</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaFeriados"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 2. Historial de Registros -->
+            <div class="tarjeta-seccion">
+                <div class="barra-filtros">
+                    <h2>2. Historial de Vacaciones y Permisos</h2>
+                    <div class="acciones-derecha">
+                        <select id="filtroArea">
+                            <option value="">Todas las Areas</option>
+                        </select>
+                        <input type="text" id="filtroEmpleado" placeholder="Buscar item, empleado o motivo...">
+                        <button type="button" id="btnExportar" class="btn btn-excel">&#128202; Exportar Excel</button> 
+                        <button type="button" id="btnReportePDF" class="btn btn-azul-corp">📄 Generar Reporte PDF</button>
+
+                        <div style="width: 100%; display: flex; align-items: center; gap: 8px; margin-top: 6px;">
+                            <label for="filtroDesde" style="font-size: 12px; font-weight: bold;">Desde:</label>
+                            <input type="date" id="filtroDesde" title="Filtrar desde fecha" style="width: auto;">
+
+                            <label for="filtroHasta" style="font-size: 12px; font-weight: bold;">Hasta:</label>
+                            <input type="date" id="filtroHasta" title="Filtrar hasta fecha" style="width: auto;">
+
+                            <button type="button" id="btnLimpiarFechas" class="btn btn-gris" title="Quitar filtro de fechas">✖ Fechas</button>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="tabla-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Empleado</th>
+                                <th>Cargo / Area</th>
+                                <th>Motivo</th>
+                                <th>Inicio</th>
+                                <th>Fin</th>
+                                <th>Dias</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpoTabla"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 3. Gestion de Operadores por Area (EXCLUSIVO ADMINISTRADOR) -->
+            <div class="tarjeta-seccion solo-admin">
+                <h2>3. Configuracion de Operadores y Accesos por Area</h2>
+                <div class="panel-form-mini">
+                    <label>Usuario Login:
+                        <input type="text" id="opUsuario" class="input-medio" placeholder="Ej. op_sistemas" autocomplete="off">
+                    </label>
+                    <label>Contraseña:
+                        <input type="text" id="opClave" class="input-corto" placeholder="Clave" autocomplete="off">
+                    </label>
+                    <label>Nombre Encargado:
+                        <input type="text" id="opNombre" class="input-medio" placeholder="Ej. Carlos Ruiz">
+                    </label>
+                    <label>Rol:
+                        <select id="opRol">
+                            <option value="OPERADOR">OPERADOR (Solo su Area)</option>
+                            <option value="ADMIN">ADMIN (Control Total)</option>
+                        </select>
+                    </label>
+                    <label>Area Asignada:
+                        <select id="opArea">
+                            <option value="TODAS">TODAS (Solo Admin)</option>
+                        </select>
+                    </label>
+                    <div class="grupo-botones">
+                        <button type="button" id="btnGuardarOperador" class="btn btn-azul-corp">Guardar Usuario</button>
+                        <button type="button" id="btnCancelarOperador" class="btn btn-gris" style="display:none;">Cancelar</button>
+                    </div>
+                </div>
+                <div class="tabla-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Usuario</th>
+                                <th>Clave</th>
+                                <th>Encargado</th>
+                                <th>Rol</th>
+                                <th>Area Asignada</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaOperadores"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="columna-derecha">
+            <div class="tarjeta-seccion">
+                <div class="controles-calendario">
+                    <button type="button" id="btnMesAnt" title="Mes anterior">&lt;</button>
+                    <h2 id="mesAnio">Cargando...</h2>
+                    <button type="button" id="btnMesSig" title="Mes siguiente">&gt;</button>
+                </div>
+                <div class="calendario" id="calendario"></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+    
+<script src="app.js"></script>
+</body>
+</html>
